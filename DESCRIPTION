@@ -1,10 +1,10 @@
 Package: validatr
-Title: What the Package Does (One Line, Title Case)
+Title: Validation Function Collection
 Version: 0.0.0.9000
 Authors@R: 
     person("Collin", "Edwards", , "Collin.Edwards@dfw.wa.gov", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-4937-5159"))
-Description: What the package does (one paragraph).
+Description: This package is a home for input validation functions like `validate_numeric()` or `validate_cell_address()`. This is intended for internal use to streamline development of our other packages. Individual packages may still have their own validation functions (e.g., `framrsquared:::validate_species()`); this is only intended as a home for re-used validation functions.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
