@@ -2,3 +2,6 @@
 ^\.Rproj\.user$
 ^\.positai$
 ^\.claude$
+^LICENSE\.md$
+^\.github$
+^README\.Rmd$
