@@ -15,7 +15,7 @@ validate_data_frame <- function(x, allow_null = FALSE, ..., arg = rlang::caller_
 
   # checks for data frame, stolen from the tidyr package
   if (!is.data.frame(x)) {
-    framverse_abort("{.arg {arg}} must be a data frame, not {.obj_type_friendly {x}}.", ..., call = call)
+    validation_abort("{.arg {arg}} must be a data frame, not {.obj_type_friendly {x}}.", ..., call = call)
   }
 }
 
@@ -40,28 +40,28 @@ validate_numeric <- function(x, n = NULL, min = NULL, max = NULL,
   if(allow_null && is.null(x)){ return(invisible(NULL)) }
 
   if (!is.numeric(x)) {
-    framverse_abort("{.arg {arg}} must be a numeric, not {class(x)}.", ..., call = call)
+    validation_abort("{.arg {arg}} must be a numeric, not {class(x)}.", ..., call = call)
   }
   if (!is.null(n)) {
     if (length(x) != n) {
-      framverse_abort("{.arg {arg}} must be a numeric of length {.val {n}}, not {.val {length(x)}}.", ..., call = call)
+      validation_abort("{.arg {arg}} must be a numeric of length {.val {n}}, not {.val {length(x)}}.", ..., call = call)
     }
   }
   if (!is.null(min)) {
     if (any(x < min)) {
       if (!is.null(n) && n > 1) {
-        framverse_abort("All values of {.arg {arg}} must be no less than {min}.", ..., call = call)
+        validation_abort("All values of {.arg {arg}} must be no less than {min}.", ..., call = call)
       } else {
-        framverse_abort("{.arg {arg}} must be no less than {.val {min}}.", ..., call = call)
+        validation_abort("{.arg {arg}} must be no less than {.val {min}}.", ..., call = call)
       }
     }
   }
   if (!is.null(max)) {
     if (any(x > max)) {
       if (!is.null(n) && n > 1) {
-        framverse_abort("All values of {.arg {arg}} must be no greater than than {max}.", ..., call = call)
+        validation_abort("All values of {.arg {arg}} must be no greater than than {max}.", ..., call = call)
       } else {
-        framverse_abort("{.arg {arg}} must be no greater than than {.val {max}}.", ..., call = call)
+        validation_abort("{.arg {arg}} must be no greater than than {.val {max}}.", ..., call = call)
       }
     }
   }
@@ -84,11 +84,11 @@ validate_character <- function(x, n = NULL, allow_null = FALSE,
   if(allow_null && is.null(x)){ return(invisible(NULL)) }
 
   if (!is.character(x)) {
-    framverse_abort("{.arg {arg}} must be a character, not {.obj_type_friendly {x}}.", ..., call = call)
+    validation_abort("{.arg {arg}} must be a character, not {.obj_type_friendly {x}}.", ..., call = call)
   }
   if(!is.null(n)){
     if(length(x) != n){
-      framverse_abort("{.arg {arg}} must be a character of length {.val {n}}, not {.val {length(x)}}.", ..., call = call)
+      validation_abort("{.arg {arg}} must be a character of length {.val {n}}, not {.val {length(x)}}.", ..., call = call)
     }
   }
 }
@@ -105,7 +105,7 @@ validate_character <- function(x, n = NULL, allow_null = FALSE,
 #' @export
 validate_flag <- function(x, ..., arg = rlang::caller_arg(x), call = rlang::caller_env()){
   if (!is.logical(x) | length(x) != 1) {
-    framverse_abort("{.arg {arg}} must be a logical of length {.val 1}.", ..., call = call)
+    validation_abort("{.arg {arg}} must be a logical of length {.val 1}.", ..., call = call)
   }
 }
 
@@ -132,9 +132,9 @@ validate_integer <- function(x, n = NULL, allow_null = FALSE,
 
   if (any(x %% 1 != 0)) {
     if (!is.null(n) && n > 1) {
-      framverse_abort("{.arg {arg}} must contain only whole numbers.", ..., call = call)
+      validation_abort("{.arg {arg}} must contain only whole numbers.", ..., call = call)
     } else {
-      framverse_abort("{.arg {arg}} must be a whole number.", ..., call = call)
+      validation_abort("{.arg {arg}} must be a whole number.", ..., call = call)
     }
   }
 }

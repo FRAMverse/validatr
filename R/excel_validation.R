@@ -15,7 +15,7 @@ validate_wb <- function(x, allow_null = FALSE, ...,
   if(allow_null && is.null(x)){ return(invisible(NULL)) }
 
   if (! ("wbWorkbook" %in% class(x) )) {
-    framverse_abort("{.arg {x}} must be an openxlsx2 workbook(a `wbWorkbook` object), not {.obj_type_friendly {x}}", ..., call = call)
+    validation_abort("{.arg {x}} must be an openxlsx2 workbook(a `wbWorkbook` object), not {.obj_type_friendly {x}}", ..., call = call)
   }
 }
 
@@ -33,14 +33,19 @@ validate_wb <- function(x, allow_null = FALSE, ...,
 validate_excel_column <- function(x, n = NULL, allow_null = FALSE, ...,
                                   arg = rlang::caller_arg(x), call = rlang::caller_env()){
 
-  if(allow_null && is.null(x)){ return(invisible(NULL)) }
+  if(!rlang::is_installed("tidyr")){
+    cli::cli_alert_warning("validate_excel_column() depends on the `tidyr` package. Add `tidyr` package to your package dependencies for this function to work.")
+  } else {
 
-  validate_character(x, n = n, arg = arg, call = call)
-  possible_cols = tidyr::expand_grid(c("", LETTERS), c("",LETTERS), LETTERS) |>
-    apply(MARGIN =1, FUN = function(x){paste(x, collapse = "")})
+    if(allow_null && is.null(x)){ return(invisible(NULL)) }
 
-  if(! all (x %in% possible_cols)) {
-    framverse_abort("{.arg {x}} is not a legal excel column (allowed: {.val A} through {.val AFD}).", ..., call = call)
+    validate_character(x, n = n, arg = arg, call = call)
+    possible_cols = tidyr::expand_grid(c("", LETTERS), c("",LETTERS), LETTERS) |>
+      apply(MARGIN =1, FUN = function(x){paste(x, collapse = "")})
+
+    if(! all (x %in% possible_cols)) {
+      validation_abort("{.arg {x}} is not a legal excel column (allowed: {.val A} through {.val AFD}).", ..., call = call)
+    }
   }
 }
 
@@ -72,7 +77,7 @@ validate_hex_color <- function(x, n = NULL, allow_null = FALSE, ...,
   if (!all(valid)) {
     invalid_indices <- which(!valid)
     invalid_values <- x[invalid_indices]
-    framverse_abort("{.arg {arg}} must be {n} hex color code(s) (e.g., \"FF0000\"). Invalid values {.val {invalid_values}} at positions {.val {invalid_indices}}.", ..., call = call)
+    validation_abort("{.arg {arg}} must be {n} hex color code(s) (e.g., \"FF0000\"). Invalid values {.val {invalid_values}} at positions {.val {invalid_indices}}.", ..., call = call)
   }
 }
 
@@ -96,8 +101,8 @@ validate_cell_address <- function(x, n = NULL, allow_null = FALSE, ...,
 
   pattern <- "^[A-Z]+[0-9]+$"
   if (!all(grepl(pattern, x))) {
-    framverse_abort("Elements of {.arg {arg}} must be valid Excel cell addresses for a single cell (e.g., 'A1', 'B10', 'AA100').",
-                   ..., call = call)
+    validation_abort("Elements of {.arg {arg}} must be valid Excel cell addresses for a single cell (e.g., 'A1', 'B10', 'AA100').",
+                    ..., call = call)
   }
 }
 
@@ -127,11 +132,11 @@ validate_cell_range <- function(x, n = NULL, single_cell_allowed = TRUE, allow_n
   }
   if (!all(grepl(pattern, x))) {
     if(single_cell_allowed){
-      framverse_abort("Elements of {.arg {arg}} must be valid Excel cell ranges or cell address (e.g., 'D5', 'A1:B10', 'C5:AA100').",
-                     ..., call = call)
+      validation_abort("Elements of {.arg {arg}} must be valid Excel cell ranges or cell address (e.g., 'D5', 'A1:B10', 'C5:AA100').",
+                      ..., call = call)
     } else {
-      framverse_abort("Elements of {.arg {arg}} must be valid Excel cell ranges (e.g., 'A1:B10', 'C5:AA100'). Single cell addresses (e.g., 'D5') are not allowed.",
-                     ..., call = call)
+      validation_abort("Elements of {.arg {arg}} must be valid Excel cell ranges (e.g., 'A1:B10', 'C5:AA100'). Single cell addresses (e.g., 'D5') are not allowed.",
+                      ..., call = call)
     }
   }
 }
@@ -149,12 +154,15 @@ validate_cell_range <- function(x, n = NULL, single_cell_allowed = TRUE, allow_n
 #' @return Called for its side effects.
 #' @export
 validate_excel_sheet <- function(sheet, filepath, n = NULL, ..., arg = rlang::caller_arg(sheet), call = rlang::caller_env()) {
-  validate_character(x = sheet, n = n)
-  all_sheets <- readxl::excel_sheets(filepath)
-  missing_sheets = setdiff(sheet, all_sheets)
-  if(length(missing_sheets)>0){
-    framverse_abort("{.arg {arg}} must contains sheets present in the excel file! {.val {missing_sheets}} not present in file. Available sheets: {.val {all_sheets}}.",
-                   ..., call = call)
+  if(!rlang::is_installed("readxl")){
+    cli::cli_alert_warning("validate_excel_sheet() depends on the `readxl` package. Add `readxl` package to your package dependencies for this function to work.")
+  } else {
+    validate_character(x = sheet, n = n)
+    all_sheets <- readxl::excel_sheets(filepath)
+    missing_sheets = setdiff(sheet, all_sheets)
+    if(length(missing_sheets)>0){
+      validation_abort("{.arg {arg}} must contains sheets present in the excel file! {.val {missing_sheets}} not present in file. Available sheets: {.val {all_sheets}}.",
+                      ..., call = call)
+    }
   }
 }
-
